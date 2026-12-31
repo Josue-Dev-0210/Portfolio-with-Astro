@@ -59,7 +59,7 @@ jobs:
           echo "Clave privada válida."
 
           echo "2. Comprobando conectividad con Homedroid..."
-          tailscale ping --timeout=10s 100.112.21.108
+          tailscale ping --until-direct=false --c=1 --timeout=10s 100.112.21.108
 
           echo "3. Obteniendo huella SSH..."
           ssh-keyscan -T 10 -p 8022 -H 100.112.21.108 >> "$HOME/.ssh/known_hosts"
@@ -80,4 +80,5 @@ jobs:
 
       - name: Deployment complete
         run: echo "Portfolio deployed successfully!"
+
 
