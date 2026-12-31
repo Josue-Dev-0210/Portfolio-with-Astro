@@ -47,18 +47,25 @@ jobs:
           SSH_PRIVATE_KEY: ${{ secrets.HOMEDROID_SSH_KEY }}
         run: |
           set -eu
+
+          echo "1. Comprobando clave SSH..."
           mkdir -p "$HOME/.ssh"
           chmod 700 "$HOME/.ssh"
-
-          if [ -z "$SSH_PRIVATE_KEY" ]; then
-            echo "ERROR: HOMEDROID_SSH_KEY está vacío o no existe."
-            exit 1
-          fi
 
           printf '%s\n' "$SSH_PRIVATE_KEY" > "$HOME/.ssh/id_ed25519"
           chmod 600 "$HOME/.ssh/id_ed25519"
 
-          ssh-keyscan -p 8022 -H 100.97.170.76 >> "$HOME/.ssh/known_hosts"
+          ssh-keygen -y -f "$HOME/.ssh/id_ed25519" > /dev/null
+          echo "Clave privada válida."
+
+          echo "2. Comprobando conectividad con Homedroid..."
+          tailscale ping --timeout=10s 100.97.170.76
+
+          echo "3. Obteniendo huella SSH..."
+          ssh-keyscan -T 10 -p 8022 -H 100.97.170.76 >> "$HOME/.ssh/known_hosts"
+
+          echo "Configuración SSH completada."
+
       - name: Deploy to Homedroid
         run: |
           tar -czf - -C dist . | ssh \
